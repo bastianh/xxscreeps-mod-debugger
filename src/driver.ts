@@ -12,6 +12,7 @@
 //     attached (a paused breakpoint would otherwise hit `timedOut`, which the
 //     runner treats as a fatal error and answers with a sandbox reset).
 import type { ClientBoundMessage } from './model.js';
+import type { Shard } from 'xxscreeps/engine/db/index.js';
 import type { Sandbox } from 'xxscreeps/driver/sandbox/index.js';
 import { config } from 'xxscreeps/config/index.js';
 import { hooks as driverHooks } from 'xxscreeps/driver/index.js';
@@ -78,7 +79,7 @@ if (config.debugger?.enabled) {
 	// dev-server feature.
 	driverHooks.register('isolateInspector', true);
 
-	driverHooks.register('sandboxCreated', (sandbox, userId) => {
+	driverHooks.register('sandboxCreated', (sandbox: Sandbox, userId: string) => {
 		const host = hosts.get(userId);
 		if (!host) {
 			return;
@@ -102,7 +103,7 @@ if (config.debugger?.enabled) {
 		}
 	});
 
-	runnerHooks.register('runnerConnector', async player => {
+	runnerHooks.register('runnerConnector', async (player: { userId: string; shard: Shard }) => {
 		const { userId } = player;
 		const clientChannel = getDebuggerClientChannel(player.shard, userId);
 		const host: Host = { publish: message => void clientChannel.publish(message) };
@@ -152,7 +153,7 @@ if (config.debugger?.enabled) {
 			hosts.delete(userId);
 			channel.disconnect();
 		}, {
-			refresh(payload) {
+			refresh(payload: { cpu: { tickLimit: number } }) {
 				if (host.session) {
 					// Suspend the wall-clock tick timeout while a debugger is attached;
 					// a hit breakpoint pauses the tick indefinitely and `timedOut` would

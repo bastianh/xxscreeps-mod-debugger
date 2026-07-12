@@ -110,7 +110,7 @@ async function handleSession(shard: Shard, userId: string, ws: WebSocket) {
 // users can only debug their own code.
 hooks.register('route', {
 	path: '/debugger/:userId/:token',
-	async execute(context) {
+	async execute(context: any) {
 		if (!enabled()) {
 			return;
 		}
@@ -142,7 +142,7 @@ hooks.register('route', {
 // CDP client.
 hooks.register('route', {
 	path: '/devtools/url',
-	async execute(context) {
+	async execute(context: any) {
 		if (!enabled()) {
 			return;
 		}
@@ -169,7 +169,7 @@ const discovery = () => enabled() && config.debugger?.discovery === true;
 
 hooks.register('route', {
 	path: '/json/version',
-	execute(context) {
+	execute(context: any) {
 		if (!discovery()) {
 			return;
 		}
@@ -184,12 +184,12 @@ hooks.register('route', {
 for (const path of [ '/json', '/json/list' ]) {
 	hooks.register('route', {
 		path,
-		async execute(context) {
+		async execute(context: any) {
 			if (!discovery()) {
 				return;
 			}
 			const allowList = config.debugger?.allowList ?? [];
-			return Promise.all(allowList.map(async userId => {
+			return Promise.all(allowList.map(async (userId: string) => {
 				const username = await context.db.data.hGet(User.infoKey(userId), 'username');
 				const urls = await debugUrls(context.host, userId);
 				return {
