@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# Only one release run at a time so the "Version Packages" PR and any publish
+# don't race each other.
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write # push tags, create GitHub releases, open the version PR
+  pull-requests: write # create/update the "Version Packages" PR
+  id-token: write # OIDC: authenticate to npm without a token (trusted publishing)
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      # Node 24 ships npm >= 11.5.1, required for npm's OIDC trusted publishing.
+      # Do NOT set `registry-url` here: it makes setup-node write an .npmrc with
+      # `_authToken=${NODE_AUTH_TOKEN}` and a dummy placeholder token, which npm
+      # then uses for registry auth *instead of* the OIDC flow — the publish PUT
+      # fails with E404. The registry comes from package.json `publishConfig`.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # No NPM_TOKEN: with `id-token: write` and a trusted publisher configured
+      # on npmjs.com (see README), changesets/action auto-detects OIDC and
+      # publishes with automatic provenance. It opens/updates the "Version
+      # Packages" PR from pending changesets; merging that PR runs the
+      # publish command (`pnpm release`) to publish changed packages and tag them.
+      # Pinned to @v1 (latest stable). OIDC trusted publishing is supported since
+      # v1.7.0. `v2` is prerelease-only (v2.0.0-next.*) and renames these inputs
+      # to version-script/publish-script — don't use it until it ships stable.
+      - name: Create Release PR or publish to npm
+        uses: changesets/action@v1
+        with:
+          version: pnpm run version-packages
+          publish: pnpm run release
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
