@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "debugger": {
+      "type": "object",
+      "description": "Chrome DevTools debugger mod settings. Lets players attach DevTools to their own isolated-vm sandbox for breakpoints and live inspection.",
+      "properties": {
+        "enabled": {
+          "description": "Master switch. When false the mod is inert: isolates are created without an inspector agent and every endpoint returns 404.",
+          "type": "boolean",
+          "default": false
+        },
+        "allowList": {
+          "description": "Optional list of user ids that may be debugged. When empty, any authenticated user may attach a debugger to their own code.",
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "discovery": {
+          "description": "Expose the unauthenticated Chrome DevTools discovery endpoints /json/version and /json/list (for chrome://inspect network targets). These embed short-lived debug tokens for every allow-listed user; only enable on a trusted network.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "sourceMap": true,
+    "composite": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // This mod reaches into xxscreeps internals (hooks, channels, sandbox types),
+    // so it type-checks against a sibling xxscreeps checkout's built declarations.
+    // Clone xxscreeps next to this repo and `pnpm build` it once; the paths below
+    // resolve `xxscreeps/*` imports to its dist/*.d.ts. The ambient shim in
+    // src/xxscreeps-shim.d.ts only fills in any subpath that lacks a declaration.
+    "baseUrl": ".",
+    "paths": { "xxscreeps/*": ["../xxscreeps/packages/xxscreeps/dist/*"] }
+  },
+  "include": ["src/**/*"]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "xxscreeps-mod-debugger",
+  "version": "0.1.0",
+  "description": "Chrome DevTools debugging for xxscreeps player code: connects a DevTools frontend to the per-user isolated-vm inspector session, enabling breakpoints, stepping, and live inspection of running user scripts.",
+  "license": "MIT",
+  "author": "Bastian Hoyer",
+  "type": "module",
+  "xxscreeps": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bastianh/xxscreeps-mod-debugger.git"
+  },
+  "homepage": "https://github.com/bastianh/xxscreeps-mod-debugger#readme",
+  "bugs": {
+    "url": "https://github.com/bastianh/xxscreeps-mod-debugger/issues"
+  },
+  "keywords": [
+    "screeps",
+    "xxscreeps",
+    "screepsmod",
+    "devtools",
+    "debugger"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./*": "./dist/*"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc --build && node scripts/copy-assets.mjs",
+    "clean": "tsc --build --clean",
+    "watch": "tsc --build --watch",
+    "test": "pnpm build",
+    "prepack": "pnpm build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "peerDependencies": {
+    "xxscreeps": "*"
+  },
+  "peerDependenciesMeta": {
+    "xxscreeps": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/ws": "^8.5.12",
+    "typescript": "^5.6.3"
+  }
+}
